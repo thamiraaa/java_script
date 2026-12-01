@@ -3,12 +3,13 @@ dns.setServers(['8.8.8.8', '8.8.4.4']);
 
 const express = require('express');
 const app = express();
-
+const cors=require('cors')
 require('dotenv').config();
 
 const helmet = require('helmet');
 const connectDB = require('./config/db');
-
+app.use(cors())
+app.use('/api',require('./routes/uploadRoutes'))
 app.use(helmet());
 app.use(express.json());
 
