@@ -1,4 +1,8 @@
 const mongoose = require('mongoose');
+const dns = require('node:dns');
+
+// Fix Node.js DNS resolution
+dns.setServers(['8.8.8.8', '8.8.4.4']);
 
 const connectDB = async () => {
     try {
