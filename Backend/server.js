@@ -1,38 +1,76 @@
-const express = require('express');
-const app = express();
+const express = require('express')
+const connectDB = require('./config/db')
+const helmet = require('helmet')
+const cors = require('cors')
+const cookieParser = require('cookie-parser')
+const errorHandler = require('./middleware/errorMiddleware')
+const http=require('http')
+const {Server}=require('socket.io')
 
-const helmet = require('helmet');
-const cookieParser = require('cookie-parser');
-const cors = require('cors');
 
-require('dotenv').config();
+require('dotenv').config()
 
-const connectDB = require('./config/db');
-const errorHandler = require('./middleware/errorMiddleware');
-
-const aiRoutes = require('./routes/aiRoutes');
+const app = express()
 
 connectDB()
-    .then(() => console.log("Database connected"))
-    .catch((err) => console.log(err));
 
-app.use(cors());
-app.use(helmet());
-app.use(cookieParser());
-app.use(express.json());
+const server=http.createServer(app)
 
-app.use('/auth', require('./routes/authRoutes'));
-app.use('/tasks', require('./routes/taskRoutes'));
-app.use('/api', require('./routes/uploadRoutes'));
-app.use('/ai', aiRoutes);
+const io = new Server(server, {
+  cors: {
+    origin: 'http://localhost:5173',
+    credentials: true,
+  },
+})
+
+// io.on("connection",(socket)=>{
+//     console.log("user connected");
+//     console.log("socket Id:",socket.id);
+//     socket.on("disconnect",()=>{
+//       console.log("user disconnected");      
+//     })
+// })
+// io.on("connection",(socket)=>{  
+//     socket.on('send_message', (message) => {
+//       console.log('Message received:', message)
+//     })
+// })
+// io.on("connection",(socket)=>{
+//     socket.emit('welcome',"greeting from server to client")
+// })
+// io.on("connection",(socket)=>{
+//   socket.on('send_messages',(message)=>{
+//     io.emit('receive_message',message)
+//   })
+// })
+// CORS configuration
+app.use(
+  cors({
+    origin: 'http://localhost:5173', // Change according to frontend port
+    credentials: true,
+  }),
+)
+
+app.use(helmet())
+
+app.use(express.json())
+
+// Read cookies from incoming requests
+app.use(cookieParser())
+
+// Routes
+app.use('/auth', require('./routes/authRoutes'))
+app.use('/tasks', require('./routes/taskRoutes'))
+app.use('/api', require('./routes/uploadRoutes'))
+app.use('/ai',require('./routes/aiRoutes'))
 
 app.get('/api', (req, res) => {
-    console.log(res.getHeaders());
-    res.send("Get api working");
-});
+  res.send('Get api working')
+})
+require('./sockets/chatSocket')(io)
+// Error handler should be last
+app.use(errorHandler)
 
-app.use(errorHandler);
-
-app.listen(3000, () => {
-    console.log('Server running on port 3000');
-});
+server.listen(3000, () => {
+  console.log('Server running on port 3000')
+})

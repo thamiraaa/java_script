@@ -1,17 +1,21 @@
-import React from 'react'
-import Count from '@/hooks/Count'
-import Parent from '@/components/ui/Parent'
-import { StudentContext } from '@/StudentContext'
+import Parent from "@/components/Parent"
+import Count from "@/hooks/Count"
+import SendMessage from "@/SendMessage"
+import SocketDemo from "@/SocketDemo"
+import { StudentContext } from "@/StudentContext"
+
 const About = () => {
-  let Studentname="Student"
+    let StudentName="Student"
   return (
     <div>
-      <StudentContext.Provider value={Studentname}>
-        <Parent/>
+      <SendMessage/>
+      <SocketDemo />
+      <StudentContext.Provider value={StudentName}>
+        <Parent />
       </StudentContext.Provider>
-        <Count/>
+
+      <Count />
     </div>
   )
 }
-
 export default About
